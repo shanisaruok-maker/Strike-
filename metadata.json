@@ -1,0 +1,6 @@
+{
+  "name": "TYPE STRIKE",
+  "description": "A cross-platform futuristic space typing shooter with six game modes, real-time online multiplayer, native mobile keyboard support, procedural audio, and offline play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

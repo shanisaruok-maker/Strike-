@@ -1,0 +1,314 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidMode(mode) {
+      return mode in ['duel_1v1', 'team_2v2', 'ffa_4', 'practice_ai'];
+    }
+
+    function isValidColor(color) {
+      return color is string && color.size() >= 4 && color.size() <= 16 && color.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'username', 'usernameLower', 'avatarColor', 'avatarTag',
+          'totalScore', 'totalWins', 'totalMatches', 'bestWpm', 'avgAccuracy', 'totalKills',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'usernameLower', 'avatarColor', 'avatarTag',
+          'totalScore', 'totalWins', 'totalMatches', 'bestWpm', 'avgAccuracy', 'totalKills',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 24
+        && data.usernameLower is string && data.usernameLower.size() >= 2 && data.usernameLower.size() <= 24
+        && data.usernameLower.matches('^[a-z0-9_\\- ]+$')
+        && isValidColor(data.avatarColor)
+        && data.avatarTag is string && data.avatarTag.size() >= 1 && data.avatarTag.size() <= 4
+        && data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 50000000
+        && data.totalWins is number && data.totalWins >= 0 && data.totalWins <= 100000
+        && data.totalMatches is number && data.totalMatches >= 0 && data.totalMatches <= 100000
+        && data.bestWpm is number && data.bestWpm >= 0 && data.bestWpm <= 260
+        && data.avgAccuracy is number && data.avgAccuracy >= 0 && data.avgAccuracy <= 100
+        && data.totalKills is number && data.totalKills >= 0 && data.totalKills <= 5000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'username', 'avatarColor', 'mode',
+          'score', 'wpm', 'accuracy', 'enemiesDestroyed', 'won',
+          'dateKey', 'weekKey', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'username', 'avatarColor', 'mode',
+          'score', 'wpm', 'accuracy', 'enemiesDestroyed', 'won',
+          'dateKey', 'weekKey', 'createdAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 24
+        && isValidColor(data.avatarColor)
+        && isValidMode(data.mode)
+        && data.score is number && data.score >= 0 && data.score <= 250000
+        && data.wpm is number && data.wpm >= 0 && data.wpm <= 260
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.enemiesDestroyed is number && data.enemiesDestroyed >= 0 && data.enemiesDestroyed <= 1000
+        && data.won is bool
+        && data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.weekKey is string && data.weekKey.size() >= 7 && data.weekKey.size() <= 8 && data.weekKey.matches('^[0-9]{4}-W[0-9]{2}$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMatchRecord(data) {
+      return data.keys().hasAll([
+          'matchId', 'ownerUid', 'mode', 'score', 'rank',
+          'wpm', 'accuracy', 'enemiesDestroyed', 'won',
+          'playerCount', 'durationSec', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'matchId', 'ownerUid', 'mode', 'score', 'rank',
+          'wpm', 'accuracy', 'enemiesDestroyed', 'won',
+          'playerCount', 'durationSec', 'createdAt'
+        ])
+        && isValidId(data.matchId)
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && isValidMode(data.mode)
+        && data.score is number && data.score >= 0 && data.score <= 250000
+        && data.rank is number && data.rank >= 1 && data.rank <= 4
+        && data.wpm is number && data.wpm >= 0 && data.wpm <= 260
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.enemiesDestroyed is number && data.enemiesDestroyed >= 0 && data.enemiesDestroyed <= 1000
+        && data.won is bool
+        && data.playerCount is number && data.playerCount >= 1 && data.playerCount <= 4
+        && data.durationSec is number && data.durationSec >= 1 && data.durationSec <= 1800
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFriendship(data) {
+      return data.keys().hasAll([
+          'requesterUid', 'recipientUid', 'requesterName', 'recipientName',
+          'requesterColor', 'recipientColor', 'participants', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'requesterUid', 'recipientUid', 'requesterName', 'recipientName',
+          'requesterColor', 'recipientColor', 'participants', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.requesterUid)
+        && isValidId(data.recipientUid)
+        && data.requesterUid != data.recipientUid
+        && data.requesterName is string && data.requesterName.size() >= 2 && data.requesterName.size() <= 24
+        && data.recipientName is string && data.recipientName.size() >= 2 && data.recipientName.size() <= 24
+        && isValidColor(data.requesterColor)
+        && isValidColor(data.recipientColor)
+        && data.participants is list && data.participants.size() == 2
+        && data.participants[0] is string && data.participants[1] is string
+        && data.participants.hasAll([data.requesterUid, data.recipientUid])
+        && data.status in ['pending', 'accepted', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBlock(data) {
+      return data.keys().hasAll(['ownerUid', 'blockedUid', 'blockedName', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'blockedUid', 'blockedName', 'createdAt'])
+        && isValidId(data.ownerUid)
+        && isValidId(data.blockedUid)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid != data.blockedUid
+        && data.blockedName is string && data.blockedName.size() >= 2 && data.blockedName.size() <= 24
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['reporterUid', 'targetUid', 'targetName', 'reason', 'details', 'createdAt'])
+        && data.keys().hasOnly(['reporterUid', 'targetUid', 'targetName', 'reason', 'details', 'createdAt'])
+        && isValidId(data.reporterUid)
+        && isValidId(data.targetUid)
+        && data.reporterUid == request.auth.uid
+        && data.reporterUid != data.targetUid
+        && data.targetName is string && data.targetName.size() >= 2 && data.targetName.size() <= 24
+        && data.reason in ['cheating', 'harassment', 'username', 'spam', 'other']
+        && data.details is string && data.details.size() <= 280
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRecentPlayer(data) {
+      return data.keys().hasAll(['ownerUid', 'otherUid', 'otherName', 'otherAvatarColor', 'lastMode', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'otherUid', 'otherName', 'otherAvatarColor', 'lastMode', 'updatedAt'])
+        && isValidId(data.ownerUid)
+        && isValidId(data.otherUid)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid != data.otherUid
+        && data.otherName is string && data.otherName.size() >= 2 && data.otherName.size() <= 24
+        && isValidColor(data.otherAvatarColor)
+        && isValidMode(data.lastMode)
+        && data.updatedAt is timestamp;
+    }
+
+    // Public profiles (zero PII) — readable by signed-in users for search & leaderboards
+    match /profiles/{uid} {
+      allow get: if isSignedIn() && isValidId(uid);
+      allow list: if isSignedIn() && resource.data.uid is string;
+      allow create: if isVerified() && isValidId(uid) && isOwner(uid)
+        && isValidProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(uid) && isOwner(uid)
+        && isValidProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'usernameLower', 'avatarColor', 'avatarTag',
+          'totalScore', 'totalWins', 'totalMatches', 'bestWpm', 'avgAccuracy', 'totalKills',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Owner-only private profile (stores email)
+    match /private_profiles/{uid} {
+      allow get: if isOwner(uid) && isValidId(uid);
+      allow list: if false;
+      allow create: if isVerified() && isValidId(uid) && isOwner(uid)
+        && isValidPrivateProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(uid) && isOwner(uid)
+        && isValidPrivateProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+      allow delete: if isOwner(uid) && isValidId(uid);
+    }
+
+    // Leaderboards (create-only verified run scores, readable by signed-in users)
+    match /leaderboards/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId);
+      allow list: if isSignedIn() && resource.data.score is number;
+      allow create: if isVerified() && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
+      allow update, delete: if false;
+    }
+
+    // Match history (strictly owner-scoped)
+    match /matches/{matchId} {
+      allow get: if isSignedIn() && isValidId(matchId) && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerified() && isValidId(matchId)
+        && isValidMatchRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Friendships & friend requests (strictly participant-scoped)
+    match /friendships/{friendshipId} {
+      allow get: if isSignedIn() && isValidId(friendshipId) && request.auth.uid in existing().participants;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.participants;
+      allow create: if isVerified() && isValidId(friendshipId)
+        && isValidFriendship(incoming())
+        && incoming().requesterUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/profiles/$(incoming().recipientUid));
+      allow update: if isVerified() && isValidId(friendshipId)
+        && isValidFriendship(incoming())
+        && existing().status == 'pending'
+        && existing().recipientUid == request.auth.uid
+        && incoming().requesterUid == existing().requesterUid
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().participants == existing().participants
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().status in ['accepted', 'rejected']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(friendshipId) && request.auth.uid in existing().participants;
+    }
+
+    // Blocked players (owner-only)
+    match /blocks/{blockId} {
+      allow get: if isSignedIn() && isValidId(blockId) && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerified() && isValidId(blockId)
+        && isValidBlock(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(blockId) && existing().ownerUid == request.auth.uid;
+    }
+
+    // Player reports (create-only; never readable by clients)
+    match /reports/{reportId} {
+      allow get, list, update, delete: if false;
+      allow create: if isVerified() && isValidId(reportId)
+        && isValidReport(incoming())
+        && incoming().createdAt == request.time;
+    }
+
+    // Recent players (owner-only)
+    match /recent_players/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId) && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerified() && isValidId(entryId)
+        && isValidRecentPlayer(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(entryId)
+        && isValidRecentPlayer(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().otherUid == existing().otherUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['otherName', 'otherAvatarColor', 'lastMode', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(entryId) && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

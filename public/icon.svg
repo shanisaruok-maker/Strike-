@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#152238"/>
+      <stop offset="65%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#05080F"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="192" fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="10 14"/>
+  <path d="M256 76 L262 178 L250 178 Z" fill="#38BDF8"/>
+  <path d="M256 72 L256 178" stroke="#E0F2FE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M256 168 L286 246 L362 318 L348 342 L286 312 L276 368 L256 350 L236 368 L226 312 L164 342 L150 318 L226 246 Z" fill="url(#wing)" stroke="#0F172A" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M256 196 L274 268 L256 312 L238 268 Z" fill="url(#amber)" stroke="#0F172A" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="236" y="372" width="40" height="16" rx="8" fill="#38BDF8"/>
+  <path d="M242 388 L256 436 L270 388 Z" fill="#F59E0B" opacity="0.9"/>
+</svg>

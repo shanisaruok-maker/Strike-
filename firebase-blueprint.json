@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Public player profile for multiplayer lobbies, leaderboards, and friend search (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "usernameLower": { "type": "string", "minLength": 2, "maxLength": 24, "pattern": "^[a-z0-9_\\- ]+$" },
+        "avatarColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "avatarTag": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "totalScore": { "type": "number" },
+        "totalWins": { "type": "number" },
+        "totalMatches": { "type": "number" },
+        "bestWpm": { "type": "number" },
+        "avgAccuracy": { "type": "number" },
+        "totalKills": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "username",
+        "usernameLower",
+        "avatarColor",
+        "avatarTag",
+        "totalScore",
+        "totalWins",
+        "totalMatches",
+        "bestWpm",
+        "avgAccuracy",
+        "totalKills",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateProfile": {
+      "title": "PrivateProfile",
+      "description": "Owner-only private account data isolating email/PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Verified multiplayer match leaderboard record supporting daily, weekly, global, and friends rankings.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "avatarColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "mode": { "type": "string", "enum": ["duel_1v1", "team_2v2", "ffa_4", "practice_ai"] },
+        "score": { "type": "number" },
+        "wpm": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "enemiesDestroyed": { "type": "number" },
+        "won": { "type": "boolean" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "weekKey": { "type": "string", "minLength": 7, "maxLength": 8, "pattern": "^[0-9]{4}-W[0-9]{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "username",
+        "avatarColor",
+        "mode",
+        "score",
+        "wpm",
+        "accuracy",
+        "enemiesDestroyed",
+        "won",
+        "dateKey",
+        "weekKey",
+        "createdAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Participant-owned historical record of a completed multiplayer match.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["duel_1v1", "team_2v2", "ffa_4", "practice_ai"] },
+        "score": { "type": "number" },
+        "rank": { "type": "number" },
+        "wpm": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "enemiesDestroyed": { "type": "number" },
+        "won": { "type": "boolean" },
+        "playerCount": { "type": "number" },
+        "durationSec": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "matchId",
+        "ownerUid",
+        "mode",
+        "score",
+        "rank",
+        "wpm",
+        "accuracy",
+        "enemiesDestroyed",
+        "won",
+        "playerCount",
+        "durationSec",
+        "createdAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Friend request or accepted friendship between exactly two players.",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "recipientName": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "requesterColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "recipientColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "participants": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "requesterUid",
+        "recipientUid",
+        "requesterName",
+        "recipientName",
+        "requesterColor",
+        "recipientColor",
+        "participants",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlockRecord": {
+      "title": "BlockRecord",
+      "description": "Owner-only blocked player entry.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedName": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "blockedUid", "blockedName", "createdAt"]
+    },
+    "ReportRecord": {
+      "title": "ReportRecord",
+      "description": "Player abuse or cheating report submitted by a verified user.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetName": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "reason": { "type": "string", "enum": ["cheating", "harassment", "username", "spam", "other"] },
+        "details": { "type": "string", "maxLength": 280 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetUid", "targetName", "reason", "details", "createdAt"]
+    },
+    "RecentPlayer": {
+      "title": "RecentPlayer",
+      "description": "Owner-only record of a player recently encountered in a match.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "otherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "otherName": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "otherAvatarColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "lastMode": { "type": "string", "enum": ["duel_1v1", "team_2v2", "ffa_4", "practice_ai"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "otherUid", "otherName", "otherAvatarColor", "lastMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Public player profile readable by signed-in players; writable only by owner."
+    },
+    "/private_profiles/{uid}": {
+      "schema": { "$ref": "#/entities/PrivateProfile" },
+      "description": "Owner-only private account metadata isolating email."
+    },
+    "/leaderboards/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Multiplayer match leaderboard entries queried by dateKey, weekKey, mode, and score."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Owner-scoped match history documents."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Bidirectional friend requests and accepted friendships."
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockRecord" },
+      "description": "Owner-only blocked player list."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportRecord" },
+      "description": "Create-only player reports owned by reporter."
+    },
+    "/recent_players/{entryId}": {
+      "schema": { "$ref": "#/entities/RecentPlayer" },
+      "description": "Owner-only recent opponent history."
+    }
+  }
+}
